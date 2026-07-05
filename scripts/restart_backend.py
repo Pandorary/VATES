@@ -6,7 +6,7 @@ from pathlib import Path
 
 # 项目根目录（脚本位于 scripts/ 子目录）
 ROOT = Path(__file__).resolve().parent.parent
-PORT = 8001
+PORT = 8080
 
 
 def kill_port(port: int) -> bool:

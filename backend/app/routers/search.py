@@ -124,6 +124,14 @@ async def search_classify(body: SearchRequest, db: AsyncSession = Depends(get_db
         if code:
             classify_result["code"] = code
 
+    # 5. LLM 返回 unknown 时兜底：尝试通过东方财富 API 反查
+    if classify_result.get("type") == "unknown":
+        code = await _lookup_stock_code(classify_result["name"], db)
+        if not code:
+            code = await _lookup_stock_code(query, db)
+        if code:
+            classify_result = {"type": "stock", "name": classify_result["name"], "code": code}
+
     _classify_cache[query] = classify_result
 
     return ApiResponse(data={**classify_result, "cached": False})

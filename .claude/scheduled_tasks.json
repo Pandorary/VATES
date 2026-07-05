@@ -1,12 +1,3 @@
 {
-  "tasks": [
-    {
-      "id": "8ecf841d",
-      "cron": "7,37 * * * *",
-      "prompt": "自动保存会话记录：运行 py D:/AI/vates/.claude/scripts/save_transcript.py --auto",
-      "createdAt": 1780726425677,
-      "lastFiredAt": 1781108122607,
-      "recurring": true
-    }
-  ]
+  "tasks": []
 }

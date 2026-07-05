@@ -10,10 +10,10 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5174, // 使用不同的端口避免与原项目冲突
+    port: 5170,
     proxy: {
       '/api': {
-        target: 'http://localhost:8001',
+        target: 'http://localhost:8080',
         changeOrigin: true,
       },
     },
