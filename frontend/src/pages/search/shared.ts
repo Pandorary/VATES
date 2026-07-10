@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Clock, CalendarDays, CalendarRange, Telescope } from "lucide-react";
+import { Clock, CalendarDays, CalendarRange } from "lucide-react";
 
 export interface Horizon {
   key: string;
@@ -11,7 +11,6 @@ export const horizons: Horizon[] = [
   { key: "tomorrow", label: "下一交易日", icon: Clock },
   { key: "week", label: "未来5个交易日", icon: CalendarDays },
   { key: "1m", label: "未来1个月", icon: CalendarRange },
-  { key: "3m", label: "未来3个月", icon: Telescope },
 ];
 
 export const CONFIDENCE_BADGE: Record<string, { bg: string; text: string; label: string }> = {

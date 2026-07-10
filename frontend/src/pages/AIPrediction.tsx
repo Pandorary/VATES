@@ -9,7 +9,6 @@ import {
   Clock,
   CalendarDays,
   CalendarRange,
-  Telescope,
   ShieldCheck,
   Database,
   Scale,
@@ -36,7 +35,6 @@ const horizons: Horizon[] = [
   { key: "tomorrow", label: "下一交易日", icon: Clock, bgClass: "bg-blue-50", borderClass: "border-blue-300/60", textClass: "text-blue-600" },
   { key: "week", label: "未来5个交易日", icon: CalendarDays, bgClass: "bg-emerald-50", borderClass: "border-emerald-300/60", textClass: "text-emerald-600" },
   { key: "1m", label: "未来1个月", icon: CalendarRange, bgClass: "bg-amber-50", borderClass: "border-amber-300/60", textClass: "text-amber-600" },
-  { key: "3m", label: "未来3个月", icon: Telescope, bgClass: "bg-violet-50", borderClass: "border-violet-300/60", textClass: "text-violet-600" },
 ];
 
 const MODULE_ICONS: Record<string, LucideIcon> = {
@@ -338,7 +336,7 @@ const AIPrediction = () => {
 
         {/* 时段选择（仅个股） */}
         {queryType === "stock" && !isIndustry && (
-          <div className="grid grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-3 gap-3 mb-6">
             {horizons.map((item) => {
               const Icon = item.icon;
               return (

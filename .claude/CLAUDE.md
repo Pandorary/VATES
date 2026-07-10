@@ -70,6 +70,8 @@ D:\AI\vates\
 | `LLM_TEMPERATURE` | 0.3 | 生成温度 |
 | `STOCK_CACHE_TTL` | 60 | 行情缓存过期秒数 |
 | `STOCK_TRADING_HOURS_ONLY` | true | 仅交易时段采集 |
+| `BACKEND_PORT` | 8080 | 后端固定端口 |
+| `FRONTEND_PORT` | 5170 | 前端固定端口 |
 
 所有配置可通过 `.env` 文件覆盖。
 

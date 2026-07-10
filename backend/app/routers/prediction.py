@@ -26,28 +26,25 @@ STOCK_HORIZONS = {
     "tomorrow": "个股预测-下一交易日",
     "week": "个股预测-一周",
     "1m": "个股预测-1个月",
-    "3m": "个股预测-3个月",
 }
 
 STOCK_HORIZON_LABELS = {
     "tomorrow": "下一交易日",
     "week": "未来5个交易日",
     "1m": "未来1个月（约20个交易日）",
-    "3m": "未来3个月（约60个交易日）",
 }
 
 STOCK_REVIEW_SCENES = {
     "tomorrow": "stock_review_tomorrow",
     "week": "stock_review_week",
     "1m": "stock_review_1m",
-    "3m": "stock_review_3m",
 }
 
 # ---------- 个股预测 ----------
 
 class StockPredictionRequest(BaseModel):
     code: str = Field(..., description="股票代码或名称")
-    horizon: str = Field(..., description="预测时段：tomorrow / week / 1m / 3m")
+    horizon: str = Field(..., description="预测时段：tomorrow / week / 1m")
 
 
 @router.post("/prediction/stock", response_model=ApiResponse)

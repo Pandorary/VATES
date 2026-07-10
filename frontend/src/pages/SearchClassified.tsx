@@ -161,7 +161,7 @@ const SearchClassified = () => {
               </div>
             )}
             <p className="text-sm text-gray-400 mb-4">选择预测时段进行 AI 深度推演</p>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {horizons.map((h) => {
                 const Icon = h.icon;
                 return (

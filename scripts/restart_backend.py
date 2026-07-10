@@ -1,12 +1,15 @@
 """重启后端服务 — 可靠地杀掉端口占用并启动"""
-import subprocess
+import os
 import sys
 import time
 from pathlib import Path
 
 # 项目根目录（脚本位于 scripts/ 子目录）
 ROOT = Path(__file__).resolve().parent.parent
-PORT = 8080
+sys.path.insert(0, str(ROOT))
+from config import settings
+
+PORT = settings.BACKEND_PORT
 
 
 def kill_port(port: int) -> bool:
@@ -64,7 +67,6 @@ def start_backend():
 
 
 if __name__ == "__main__":
-    import os
     os.chdir(ROOT)
     kill_port(PORT)
     start_backend()
