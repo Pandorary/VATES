@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     STOCK_DEFAULT_CODES: str = ""       # 默认股票代码，逗号分隔
     STOCK_TRADING_HOURS_ONLY: bool = True  # 仅交易时段采集
 
+    # 服务端口
+    BACKEND_PORT: int = 8080
+    FRONTEND_PORT: int = 5170
+
     class Config:
         env_file = str(PROJECT_ROOT / ".env")
         env_file_encoding = "utf-8"

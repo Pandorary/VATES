@@ -15,7 +15,7 @@ class PredictionRecord(Base):
     type = Column(String(10), nullable=False)  # stock / industry
     code = Column(String(10), default="")      # 股票代码（个股）
     name = Column(String(50), nullable=False)   # 标的名称
-    horizon = Column(String(20), default="")    # tomorrow/week/1m/3m（个股）/ short_long（行业）
+    horizon = Column(String(20), default="")    # tomorrow/week/1m（个股）/ short_long（行业）
     prediction_content = Column(Text, nullable=False, default="")
     confidence_label = Column(String(10), default="")  # 高/中/低
     status = Column(String(20), default="tracking")     # tracking/reviewed_match/reviewed_deviate/expired

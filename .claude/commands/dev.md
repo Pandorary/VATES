@@ -9,7 +9,7 @@
 ```powershell
 cd D:\AI\vates
 $env:PYTHONPATH = "D:\AI\vates;D:\AI\vates\backend"
-python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8001 --reload
+python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8080 --reload
 ```
 
 ## 前端
@@ -17,7 +17,7 @@ python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8001 --reload
 ```bash
 cd D:/AI/vates/frontend
 npm run dev
-# → localhost:5174，自动代理 /api → localhost:8001
+# → localhost:5170，自动代理 /api → localhost:8080
 ```
 
 ## 数据库 (SQLite)
@@ -41,19 +41,19 @@ conn.close()
 
 ```bash
 # 健康检查
-curl http://localhost:8001/api/health
+curl http://localhost:8080/api/health
 
 # 定时任务状态
-curl http://localhost:8001/api/admin/jobs
+curl http://localhost:8080/api/admin/jobs
 
 # 持仓列表
-curl http://localhost:8001/api/v1/holdings
+curl http://localhost:8080/api/v1/holdings
 
 # 预测跟踪列表
-curl http://localhost:8001/api/v1/tracking
+curl http://localhost:8080/api/v1/tracking
 
 # 搜索分类
-curl -X POST http://localhost:8001/api/v1/search \
+curl -X POST http://localhost:8080/api/v1/search \
   -H "Content-Type: application/json" \
   -d '{"query":"茅台"}'
 ```
@@ -62,8 +62,8 @@ curl -X POST http://localhost:8001/api/v1/search \
 
 ```bash
 # 后端
-taskkill //f //pid $(netstat -ano | grep ':8001.*LISTENING' | awk '{print $NF}') 2>/dev/null
+taskkill //f //pid $(netstat -ano | grep ':8080.*LISTENING' | awk '{print $NF}') 2>/dev/null
 
 # 前端
-taskkill //f //pid $(netstat -ano | grep ':5174.*LISTENING' | awk '{print $NF}') 2>/dev/null
+taskkill //f //pid $(netstat -ano | grep ':5170.*LISTENING' | awk '{print $NF}') 2>/dev/null
 ```

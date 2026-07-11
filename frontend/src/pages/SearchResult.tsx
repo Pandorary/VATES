@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link, Navigate } from "react-router-dom";
 import { savePrediction, checkPredictionExists } from "@/services/api";
-import { ShieldCheck, Crosshair } from "lucide-react";
+import { ShieldCheck, Crosshair, AlertTriangle } from "lucide-react";
 import { marked } from "marked";
 import { toast } from "sonner";
 import { horizons, CONFIDENCE_BADGE, RESULT_CACHE_KEY, type PredResult } from "./search/shared";
@@ -49,6 +49,7 @@ const SearchResult = () => {
     predContent,
     predConfidence,
     predDataSnapshot,
+    fallbackMessage,
   } = result;
 
   async function handleSave() {
@@ -98,6 +99,14 @@ const SearchResult = () => {
           </div>
           <Link to="/" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">重新搜索</Link>
         </div>
+
+        {/* 兜底提示横幅 */}
+        {fallbackMessage && (
+          <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 rounded-lg px-4 py-3 text-sm">
+            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+            <span>{fallbackMessage}</span>
+          </div>
+        )}
 
         {/* 置信度 */}
         {predConfidence && (

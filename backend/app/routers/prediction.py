@@ -26,28 +26,60 @@ STOCK_HORIZONS = {
     "tomorrow": "个股预测-下一交易日",
     "week": "个股预测-一周",
     "1m": "个股预测-1个月",
-    "3m": "个股预测-3个月",
 }
 
 STOCK_HORIZON_LABELS = {
     "tomorrow": "下一交易日",
     "week": "未来5个交易日",
     "1m": "未来1个月（约20个交易日）",
-    "3m": "未来3个月（约60个交易日）",
 }
+
+# 个股预测默认兜底模板 - 遵循产品说明书 3.5 节五模块规范
+DEFAULT_STOCK_PREDICTION_PROMPT = """你是一位严谨的A股分析师，请基于以下注入的结构化数据，对标的 {{query}} 在 {{horizon}} 的走势生成一份 Markdown 格式的预测报告。
+
+## 注入数据
+- 预测标的：{{query}}
+- 预测时段：{{horizon}}
+- 数据置信度：{{confidence}}
+- 结构化数据：
+{{data}}
+
+## 输出要求
+请严格按以下五个模块输出 Markdown 报告，每个模块必须完整呈现：
+
+### 模块一：核心结论
+用一句话概括预测方向（看多/看空/震荡），并给出关键价格区间或波动判断。
+
+### 模块二：数据依据
+列出支撑核心结论的 2-3 条关键萃取事实，并标明数据来源。引用上方结构化数据中的具体字段。
+
+### 模块三：多空逻辑
+分别列出看多理由与看空风险，展示完整的权衡过程。每条理由需关联具体数据信号。
+
+### 模块四：置信度评估
+- 数据置信度：{{confidence}}（高/中）
+- 预测置信度：依据信号一致性、市场不确定性等因素，给出 高/中/低，并简要说明判定依据。
+
+### 模块五：失效条件
+明确说明在什么情况下该预测不再成立，列出需持续观察的关键位置或事件触发条件。
+
+## 注意事项
+- 仅基于注入的结构化数据进行分析，不得编造未提供的数据
+- 报告语言为简体中文，使用 Markdown 格式
+- 若结构化数据存在缺失或冲突，应在数据依据模块中如实说明
+"""
 
 STOCK_REVIEW_SCENES = {
     "tomorrow": "stock_review_tomorrow",
     "week": "stock_review_week",
     "1m": "stock_review_1m",
-    "3m": "stock_review_3m",
 }
 
 # ---------- 个股预测 ----------
 
 class StockPredictionRequest(BaseModel):
     code: str = Field(..., description="股票代码或名称")
-    horizon: str = Field(..., description="预测时段：tomorrow / week / 1m / 3m")
+    horizon: str = Field(..., description="预测时段：tomorrow / week / 1m")
 
 
 @router.post("/prediction/stock", response_model=ApiResponse)
@@ -84,11 +116,13 @@ async def predict_stock(body: StockPredictionRequest, db: AsyncSession = Depends
             "data_summary": data_result["structured_data"],
         })
 
-    # 3. 获取预测提示词
+    # 3. 获取预测提示词（未配置时使用默认兜底模板）
     scene = f"stock_prediction_{body.horizon}"
     template = await get_active_template(db, scene)
+    fallback_used = False
     if not template:
-        return ApiResponse(code=400, message="当前AI模板未配置，请联系管理员", data=None)
+        template = DEFAULT_STOCK_PREDICTION_PROMPT
+        fallback_used = True
 
     # 4. 注入数据到模板
     horizon_label = STOCK_HORIZON_LABELS[body.horizon]
@@ -123,6 +157,11 @@ async def predict_stock(body: StockPredictionRequest, db: AsyncSession = Depends
         "source_urls": data_result["source_urls"],
         "fetch_timestamp": data_result["fetch_timestamp"],
     }
+
+    # 兜底标记
+    if fallback_used:
+        response_data["fallback"] = True
+        response_data["fallback_message"] = "AI模板未配置，请联系管理员。当前使用默认兜底模板进行预测分析。"
 
     # 7. 写入缓存
     cache_entry = PredictionCache(

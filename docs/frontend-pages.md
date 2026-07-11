@@ -33,7 +33,7 @@
 
 ## API 层
 
-`services/api.ts` — axios 实例 (`baseURL="/api/v1"`, `timeout=120000`)，前端通过 Vite proxy 将 `/api` 转发到 `http://localhost:8001`。
+`services/api.ts` — axios 实例 (`baseURL="/api/v1"`, `timeout=120000`)，前端通过 Vite proxy 将 `/api` 转发到 `http://localhost:8080`。
 
 ## 类型系统
 

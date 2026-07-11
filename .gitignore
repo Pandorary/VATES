@@ -9,6 +9,7 @@ venv/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+.claude/logs/
 db/*.db
 original_homepage.*
 nul

@@ -48,6 +48,8 @@ const SearchPredicting = () => {
           predContent: data.content || "",
           predConfidence: data.confidence || "",
           predDataSnapshot: data.data_snapshot || null,
+          fallback: data.fallback,
+          fallbackMessage: data.fallback_message,
         };
 
         sessionStorage.setItem(RESULT_CACHE_KEY, JSON.stringify(result));

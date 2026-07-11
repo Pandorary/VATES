@@ -110,12 +110,10 @@ SCENES = [
     "stock_prediction_tomorrow",  # 个股预测-下一交易日
     "stock_prediction_week",      # 个股预测-一周
     "stock_prediction_1m",        # 个股预测-1个月
-    "stock_prediction_3m",        # 个股预测-3个月
     "industry_analysis",          # 行业研判
     "stock_review_tomorrow",      # 个股复盘-下一交易日
     "stock_review_week",          # 个股复盘-一周
     "stock_review_1m",            # 个股复盘-1个月
-    "stock_review_3m",            # 个股复盘-3个月
     "industry_review",            # 行业复盘校验
     "position_diagnosis",         # 持仓智能诊断
     "position_review",            # 持仓复盘校验
@@ -127,12 +125,10 @@ SCENE_LABELS = {
     "stock_prediction_tomorrow": "个股预测-下一交易日",
     "stock_prediction_week": "个股预测-一周",
     "stock_prediction_1m": "个股预测-1个月",
-    "stock_prediction_3m": "个股预测-3个月",
     "industry_analysis": "行业研判",
     "stock_review_tomorrow": "个股复盘-下一交易日",
     "stock_review_week": "个股复盘-一周",
     "stock_review_1m": "个股复盘-1个月",
-    "stock_review_3m": "个股复盘-3个月",
     "industry_review": "行业复盘校验",
     "position_diagnosis": "持仓智能诊断",
     "position_review": "持仓复盘校验",

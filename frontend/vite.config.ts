@@ -9,11 +9,12 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+// 固定端口（必须与 config/config.py 的 BACKEND_PORT / FRONTEND_PORT 保持一致）
   server: {
-    port: 5174, // 使用不同的端口避免与原项目冲突
+    port: 5170,
     proxy: {
       '/api': {
-        target: 'http://localhost:8001',
+        target: 'http://localhost:8080',
         changeOrigin: true,
       },
     },

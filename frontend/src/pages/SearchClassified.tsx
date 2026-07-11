@@ -123,7 +123,7 @@ const SearchClassified = () => {
       </div>
 
       {/* 分类结果 */}
-      <div className="w-[460px] max-w-[90vw] mt-6">
+      <div className="w-full max-w-[50%] mt-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <span className="text-base font-medium text-gray-900">{classifyName}</span>
@@ -161,7 +161,7 @@ const SearchClassified = () => {
               </div>
             )}
             <p className="text-sm text-gray-400 mb-4">选择预测时段进行 AI 深度推演</p>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {horizons.map((h) => {
                 const Icon = h.icon;
                 return (

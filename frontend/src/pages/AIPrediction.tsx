@@ -9,11 +9,11 @@ import {
   Clock,
   CalendarDays,
   CalendarRange,
-  Telescope,
   ShieldCheck,
   Database,
   Scale,
   AlertOctagon,
+  AlertTriangle,
   Crosshair,
   TrendingUp,
 } from "lucide-react";
@@ -36,7 +36,6 @@ const horizons: Horizon[] = [
   { key: "tomorrow", label: "下一交易日", icon: Clock, bgClass: "bg-blue-50", borderClass: "border-blue-300/60", textClass: "text-blue-600" },
   { key: "week", label: "未来5个交易日", icon: CalendarDays, bgClass: "bg-emerald-50", borderClass: "border-emerald-300/60", textClass: "text-emerald-600" },
   { key: "1m", label: "未来1个月", icon: CalendarRange, bgClass: "bg-amber-50", borderClass: "border-amber-300/60", textClass: "text-amber-600" },
-  { key: "3m", label: "未来3个月", icon: Telescope, bgClass: "bg-violet-50", borderClass: "border-violet-300/60", textClass: "text-violet-600" },
 ];
 
 const MODULE_ICONS: Record<string, LucideIcon> = {
@@ -229,6 +228,7 @@ const AIPrediction = () => {
   const [saving, setSaving] = useState(false);
   const [isIndustry, setIsIndustry] = useState(false);
   const [industryLoading, setIndustryLoading] = useState(false);
+  const [fallbackMsg, setFallbackMsg] = useState("");
 
   // 自动检测是否行业（简化逻辑：如果包含"行业/板块/概念"关键词则视为行业）
   function detectType(query: string): "stock" | "industry" {
@@ -244,6 +244,7 @@ const AIPrediction = () => {
     setConfidence("");
     setDataSnapshot(null);
     setSaved(false);
+    setFallbackMsg("");
     try {
       const res = await predictStock(stockQuery, key);
       const data = res.data.data;
@@ -254,6 +255,9 @@ const AIPrediction = () => {
       setContent(data.content || "");
       setConfidence(data.confidence || "");
       setDataSnapshot(data.data_snapshot || null);
+      if (data.fallback) {
+        setFallbackMsg(data.fallback_message);
+      }
     } catch (e: any) {
       setError(e?.response?.data?.message || "预测请求失败，请稍后重试");
     } finally {
@@ -338,7 +342,7 @@ const AIPrediction = () => {
 
         {/* 时段选择（仅个股） */}
         {queryType === "stock" && !isIndustry && (
-          <div className="grid grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-3 gap-3 mb-6">
             {horizons.map((item) => {
               const Icon = item.icon;
               return (
@@ -387,6 +391,14 @@ const AIPrediction = () => {
 
         {!loading && !error && content && (
           <div className="space-y-4">
+            {/* 兜底提示横幅 */}
+            {fallbackMsg && (
+              <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 rounded-lg px-4 py-3 text-sm">
+                <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+                <span>{fallbackMsg}</span>
+              </div>
+            )}
+
             {/* 置信度徽章 */}
             {confidence && (
               <div className="flex items-center gap-3">

@@ -92,6 +92,29 @@ GET /holdings/{holding_id}    （后注册）
 - 杀掉占用进程后再启动
 - 启动后验证端口是否正确监听
 
+### 6. 端口固定铁律（最高优先级）
+
+**前后端端口是全局唯一固定值，任何地方不得硬编码：**
+
+| 服务 | 固定端口 | 配置来源 |
+|------|----------|----------|
+| 后端 FastAPI | **8080** | `config/config.py` → `BACKEND_PORT` |
+| 前端 Vite | **5170** | `config/config.py` → `FRONTEND_PORT` |
+
+**强制执行：**
+
+1. **Python 脚本**：必须从 `config.settings` 读取端口，禁止硬编码 `port=8080` 或 `port=5170`
+2. **Shell/Bat 脚本**：必须在文件顶部定义变量 `BACKEND_PORT=8080` / `FRONTEND_PORT=5170`，并注释 `必须与 config/config.py 保持一致`
+3. **前端 vite.config.ts**：端口号必须注释 `必须与 config/config.py 保持一致`
+4. **杀进程**：**只能**按固定端口杀（`kill_port.py`），**严禁** `taskkill /f /im python.exe` 或 `taskkill /f /im node.exe` 等按进程名批量杀——会误伤用户的其他 Python/Node 服务
+5. **修改端口**：如需改端口，必须同时修改以下 **全部** 文件：
+   - `config/config.py` — `BACKEND_PORT` / `FRONTEND_PORT`（唯一真相源）
+   - `scripts/start.bat` — 顶部变量
+   - `frontend/vite.config.ts` — `server.port` + `proxy.target`
+   - `.claude/CLAUDE.md` — 架构表
+
+**Why**: 历史上曾因 `taskkill /f /im python.exe` 误杀用户正在运行的其他 Python 服务，造成工作丢失。此后确立"端口即身份"原则——VATES 只认端口，不认进程名。
+
 ---
 
 ## 特别说明

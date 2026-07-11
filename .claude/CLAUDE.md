@@ -10,7 +10,7 @@
 | 维度 | 说明 |
 |------|------|
 | **定位** | A股交易辅助决策系统 |
-| **架构** | FastAPI 后端 (8001) + React 前端 (5174) + SQLite |
+| **架构** | FastAPI 后端 (8080) + React 前端 (5170) + SQLite |
 | **LLM** | DeepSeek API (OpenAI 兼容接口) |
 | **包管理器** | npm (frontend/) + pip (backend) |
 | **启动** | `scripts/start.bat` 一键启动前后端 |
@@ -55,7 +55,7 @@ D:\AI\vates\
 
 - React Router v7，首页直接加载，其他页面 `React.lazy`
 - shadcn/ui + Radix 组件库，Tailwind CSS v4
-- Vite proxy `/api` → `localhost:8001`
+- Vite proxy `/api` → `localhost:8080`
 - 详细页面/路由/组件 → [docs/frontend-pages.md](docs/frontend-pages.md)
 
 ## 五、全局配置 (`config/config.py`)
@@ -70,6 +70,8 @@ D:\AI\vates\
 | `LLM_TEMPERATURE` | 0.3 | 生成温度 |
 | `STOCK_CACHE_TTL` | 60 | 行情缓存过期秒数 |
 | `STOCK_TRADING_HOURS_ONLY` | true | 仅交易时段采集 |
+| `BACKEND_PORT` | 8080 | 后端固定端口 |
+| `FRONTEND_PORT` | 5170 | 前端固定端口 |
 
 所有配置可通过 `.env` 文件覆盖。
 

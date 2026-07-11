@@ -1,4 +1,9 @@
 """Vates - 交易状态感知与风控辅助系统 API 入口"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
 import logging
 from contextlib import asynccontextmanager
 
