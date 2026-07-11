@@ -13,6 +13,7 @@ import {
   Database,
   Scale,
   AlertOctagon,
+  AlertTriangle,
   Crosshair,
   TrendingUp,
 } from "lucide-react";
@@ -227,6 +228,7 @@ const AIPrediction = () => {
   const [saving, setSaving] = useState(false);
   const [isIndustry, setIsIndustry] = useState(false);
   const [industryLoading, setIndustryLoading] = useState(false);
+  const [fallbackMsg, setFallbackMsg] = useState("");
 
   // 自动检测是否行业（简化逻辑：如果包含"行业/板块/概念"关键词则视为行业）
   function detectType(query: string): "stock" | "industry" {
@@ -242,6 +244,7 @@ const AIPrediction = () => {
     setConfidence("");
     setDataSnapshot(null);
     setSaved(false);
+    setFallbackMsg("");
     try {
       const res = await predictStock(stockQuery, key);
       const data = res.data.data;
@@ -252,6 +255,9 @@ const AIPrediction = () => {
       setContent(data.content || "");
       setConfidence(data.confidence || "");
       setDataSnapshot(data.data_snapshot || null);
+      if (data.fallback) {
+        setFallbackMsg(data.fallback_message);
+      }
     } catch (e: any) {
       setError(e?.response?.data?.message || "预测请求失败，请稍后重试");
     } finally {
@@ -385,6 +391,14 @@ const AIPrediction = () => {
 
         {!loading && !error && content && (
           <div className="space-y-4">
+            {/* 兜底提示横幅 */}
+            {fallbackMsg && (
+              <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 rounded-lg px-4 py-3 text-sm">
+                <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+                <span>{fallbackMsg}</span>
+              </div>
+            )}
+
             {/* 置信度徽章 */}
             {confidence && (
               <div className="flex items-center gap-3">

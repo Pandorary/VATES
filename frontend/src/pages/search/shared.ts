@@ -54,4 +54,6 @@ export interface PredResult {
   predContent: string;
   predConfidence: string;
   predDataSnapshot: any;
+  fallback?: boolean;
+  fallbackMessage?: string;
 }
