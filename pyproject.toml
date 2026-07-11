@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+# pytest 官方推荐的路径配置方式，替代 conftest.py 中的 sys.path hack
+# "." → 项目根目录（可导入 config 等顶层模块）
+# "backend" → backend 目录（可导入 app.xxx）
+pythonpath = [".", "backend"]
