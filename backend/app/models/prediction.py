@@ -19,6 +19,7 @@ class PredictionRecord(Base):
     prediction_content = Column(Text, nullable=False, default="")
     confidence_label = Column(String(10), default="")  # 高/中/低
     status = Column(String(20), default="tracking")     # tracking/reviewed_match/reviewed_deviate/expired
+    skill_name = Column(String(50), default="")  # 使用的技能模板名称
     is_deleted = Column(Boolean, default=False, server_default="0")
     created_at = Column(TIMESTAMP, server_default=func.now())
     updated_at = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())

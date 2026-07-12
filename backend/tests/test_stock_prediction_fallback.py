@@ -154,8 +154,8 @@ def no_template_env(monkeypatch):
     })
     monkeypatch.setattr(pred_mod, "fetch_stock_data", fetch_mock)
 
-    template_mock = AsyncMock(return_value=None)
-    monkeypatch.setattr(pred_mod, "get_active_template", template_mock)
+    info_mock = AsyncMock(return_value=None)
+    monkeypatch.setattr(pred_mod, "get_active_template_info", info_mock)
 
     llm_mock = AsyncMock(return_value={"content": "# 核心结论\n短期看多"})
     monkeypatch.setattr("app.services.llm.chat", llm_mock)
@@ -170,7 +170,7 @@ def no_template_env(monkeypatch):
     return {
         "db": db,
         "fetch": fetch_mock,
-        "template": template_mock,
+        "info": info_mock,
         "llm": llm_mock,
     }
 
@@ -188,10 +188,11 @@ def with_template_env(monkeypatch):
     })
     monkeypatch.setattr(pred_mod, "fetch_stock_data", fetch_mock)
 
-    template_mock = AsyncMock(return_value=(
-        "自定义模板 {{query}} {{horizon}} {{data}} {{confidence}}"
-    ))
-    monkeypatch.setattr(pred_mod, "get_active_template", template_mock)
+    info_mock = AsyncMock(return_value={
+        "skill_summary": "自定义摘要",
+        "skill_detail": "自定义模板 {{query}} {{horizon}} {{data}} {{confidence}}",
+    })
+    monkeypatch.setattr(pred_mod, "get_active_template_info", info_mock)
 
     llm_mock = AsyncMock(return_value={"content": "报告"})
     monkeypatch.setattr("app.services.llm.chat", llm_mock)
@@ -206,7 +207,7 @@ def with_template_env(monkeypatch):
     return {
         "db": db,
         "fetch": fetch_mock,
-        "template": template_mock,
+        "info": info_mock,
         "llm": llm_mock,
     }
 
@@ -353,10 +354,10 @@ class TestPredictStockCachedFallback:
         }, ensure_ascii=False)
 
         fetch_mock = AsyncMock()
-        template_mock = AsyncMock()
+        info_mock = AsyncMock()
         llm_mock = AsyncMock()
         monkeypatch.setattr(pred_mod, "fetch_stock_data", fetch_mock)
-        monkeypatch.setattr(pred_mod, "get_active_template", template_mock)
+        monkeypatch.setattr(pred_mod, "get_active_template_info", info_mock)
         monkeypatch.setattr("app.services.llm.chat", llm_mock)
 
         db = MagicMock()

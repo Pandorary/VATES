@@ -229,6 +229,7 @@ const AIPrediction = () => {
   const [isIndustry, setIsIndustry] = useState(false);
   const [industryLoading, setIndustryLoading] = useState(false);
   const [fallbackMsg, setFallbackMsg] = useState("");
+  const [skillName, setSkillName] = useState("");
 
   // 自动检测是否行业（简化逻辑：如果包含"行业/板块/概念"关键词则视为行业）
   function detectType(query: string): "stock" | "industry" {
@@ -245,6 +246,7 @@ const AIPrediction = () => {
     setDataSnapshot(null);
     setSaved(false);
     setFallbackMsg("");
+    setSkillName("");
     try {
       const res = await predictStock(stockQuery, key);
       const data = res.data.data;
@@ -255,6 +257,7 @@ const AIPrediction = () => {
       setContent(data.content || "");
       setConfidence(data.confidence || "");
       setDataSnapshot(data.data_snapshot || null);
+      setSkillName(data.skill_name || "");
       if (data.fallback) {
         setFallbackMsg(data.fallback_message);
       }
@@ -304,6 +307,7 @@ const AIPrediction = () => {
         confidence,
         data_snapshot: dataSnapshot,
         source_urls: [],
+        skill_name: skillName,
       });
       if (res.data.code === 400) {
         toast.error(res.data.message);
@@ -406,6 +410,12 @@ const AIPrediction = () => {
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {badge.label}
                 </span>
+                {skillName && (
+                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-md px-3 py-1.5 ${fallbackMsg ? "bg-amber-50 text-amber-600" : "bg-primary/5 text-primary"}`}>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    分析技能：{skillName}
+                  </span>
+                )}
                 {confidence === "中" && (
                   <span className="text-xs text-amber-500">数据来源单一，请谨慎参考</span>
                 )}
