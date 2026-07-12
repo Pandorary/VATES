@@ -38,6 +38,7 @@ export function savePrediction(data: {
   confidence: string;
   data_snapshot: any;
   source_urls: string[];
+  skill_name?: string;
 }) {
   // prediction_id 由后端生成，这里传整个数据对象
   return api.post(`/prediction/save`, data);

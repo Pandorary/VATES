@@ -13,7 +13,7 @@ from app.database import get_db
 from config import settings
 from app.schemas.common import ApiResponse
 from app.models.chat_cache import PredictionCache
-from app.services.data_engine import fetch_stock_data, fetch_industry_data, get_active_template
+from app.services.data_engine import fetch_stock_data, fetch_industry_data, get_active_template, get_active_template_info
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -103,6 +103,8 @@ async def predict_stock(body: StockPredictionRequest, db: AsyncSession = Depends
     if cached:
         cached_data = json.loads(cached.response)
         cached_data["cached"] = True
+        # 兼容旧缓存：无 skill_name 字段时 get 返回 None
+        cached_data["skill_name"] = cached_data.get("skill_name")
         return ApiResponse(data=cached_data)
 
     # 2. 数据引擎获取数据
@@ -118,17 +120,21 @@ async def predict_stock(body: StockPredictionRequest, db: AsyncSession = Depends
 
     # 3. 获取预测提示词（未配置时使用默认兜底模板）
     scene = f"stock_prediction_{body.horizon}"
-    template = await get_active_template(db, scene)
+    info = await get_active_template_info(db, scene)
     fallback_used = False
-    if not template:
-        template = DEFAULT_STOCK_PREDICTION_PROMPT
+    if info:
+        skill_name = info["skill_summary"]
+        skill_detail = info["skill_detail"]
+    else:
+        skill_name = "默认兜底模板"
+        skill_detail = DEFAULT_STOCK_PREDICTION_PROMPT
         fallback_used = True
 
     # 4. 注入数据到模板
     horizon_label = STOCK_HORIZON_LABELS[body.horizon]
     data_json = json.dumps(data_result["structured_data"], ensure_ascii=False, indent=2)
 
-    system_prompt = template.replace("{{query}}", body.code)
+    system_prompt = skill_detail.replace("{{query}}", body.code)
     system_prompt = system_prompt.replace("{{horizon}}", horizon_label)
     system_prompt = system_prompt.replace("{{data}}", data_json)
     system_prompt = system_prompt.replace("{{confidence}}", confidence)
@@ -156,6 +162,7 @@ async def predict_stock(body: StockPredictionRequest, db: AsyncSession = Depends
         "data_snapshot": data_result["structured_data"],
         "source_urls": data_result["source_urls"],
         "fetch_timestamp": data_result["fetch_timestamp"],
+        "skill_name": skill_name,
     }
 
     # 兜底标记
@@ -269,6 +276,7 @@ class SavePredictionBody(BaseModel):
     confidence: str = Field(default="", description="置信度标签")
     data_snapshot: dict | None = Field(default=None, description="数据快照")
     source_urls: list[str] | None = Field(default=None, description="数据来源URL")
+    skill_name: str = Field(default="", description="使用的技能模板名称")
 
 
 @router.post("/prediction/save", response_model=ApiResponse)
@@ -298,10 +306,11 @@ async def save_prediction(body: SavePredictionBody, db: AsyncSession = Depends(g
     new_id = str(uuid.uuid4())
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     await db.execute(
-        text("""INSERT INTO prediction_records (id, user_id, type, code, name, horizon, prediction_content, confidence_label, status, is_deleted, created_at, updated_at)
-                VALUES (:id, :uid, :type, :code, :name, :horizon, :content, :confidence, 'tracking', 0, :now, :now)"""),
+        text("""INSERT INTO prediction_records (id, user_id, type, code, name, horizon, prediction_content, confidence_label, status, is_deleted, created_at, updated_at, skill_name)
+                VALUES (:id, :uid, :type, :code, :name, :horizon, :content, :confidence, 'tracking', 0, :now, :now, :skill_name)"""),
         {"id": new_id, "uid": DEFAULT_USER_ID, "type": body.type, "code": body.code, "name": body.name,
-         "horizon": body.horizon, "content": body.content, "confidence": body.confidence, "now": now},
+         "horizon": body.horizon, "content": body.content, "confidence": body.confidence, "now": now,
+         "skill_name": body.skill_name},
     )
 
     # 创建数据快照
@@ -338,7 +347,7 @@ async def list_predictions(
     where = " AND ".join(conditions)
 
     rows = await db.execute(
-        text(f"""SELECT id, type, code, name, horizon, prediction_content, confidence_label, status, created_at
+        text(f"""SELECT id, type, code, name, horizon, prediction_content, confidence_label, status, created_at, skill_name
                 FROM prediction_records WHERE {where} ORDER BY created_at DESC"""),
         params,
     )
@@ -349,6 +358,7 @@ async def list_predictions(
             "horizon": r[4], "prediction_content": r[5],
             "confidence_label": r[6], "status": r[7],
             "created_at": str(r[8]) if r[8] else None,
+            "skill_name": r[9],
         })
 
     return ApiResponse(data=items)
@@ -358,7 +368,7 @@ async def list_predictions(
 async def get_prediction_detail(prediction_id: str, db: AsyncSession = Depends(get_db)):
     """获取预测详情（含数据快照 + 复盘记录）"""
     row = await db.execute(
-        text("""SELECT id, type, code, name, horizon, prediction_content, confidence_label, status, created_at
+        text("""SELECT id, type, code, name, horizon, prediction_content, confidence_label, status, created_at, skill_name
                 FROM prediction_records WHERE id=:id AND user_id=:uid AND is_deleted=0"""),
         {"id": prediction_id, "uid": DEFAULT_USER_ID},
     )
@@ -401,6 +411,7 @@ async def get_prediction_detail(prediction_id: str, db: AsyncSession = Depends(g
         "horizon": r[4], "prediction_content": r[5],
         "confidence_label": r[6], "status": r[7],
         "created_at": str(r[8]) if r[8] else None,
+        "skill_name": r[9],
         "data_snapshot": data_snapshot,
         "reviews": reviews,
     })

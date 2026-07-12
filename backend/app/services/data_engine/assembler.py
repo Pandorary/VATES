@@ -230,3 +230,15 @@ async def get_active_template(db: AsyncSession, scene: str) -> str | None:
     )
     r = row.fetchone()
     return r[0] if r else None
+
+
+async def get_active_template_info(db: AsyncSession, scene: str) -> dict | None:
+    """获取指定场景激活模板的完整信息（skill_summary + skill_detail）"""
+    row = await db.execute(
+        text("SELECT skill_summary, skill_detail FROM ai_prompts WHERE scene=:scene AND is_active=1 AND is_deleted=0 LIMIT 1"),
+        {"scene": scene},
+    )
+    r = row.fetchone()
+    if not r:
+        return None
+    return {"skill_summary": r[0], "skill_detail": r[1]}

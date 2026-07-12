@@ -51,6 +51,7 @@ interface PredictionRecord {
   confidence_label: string;
   status: string;
   created_at: string | null;
+  skill_name: string;
 }
 
 interface PredictionDetail {
@@ -63,6 +64,7 @@ interface PredictionDetail {
   confidence_label: string;
   status: string;
   created_at: string | null;
+  skill_name: string;
   data_snapshot: any;
   reviews: ReviewRecord[];
 }
@@ -307,6 +309,11 @@ const PredictionTrack = () => {
                                 <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium ${confInfo.bg} ${confInfo.text}`}>
                                   置信度:{item.confidence_label || "中"}
                                 </span>
+                                {item.skill_name && (
+                                  <span className="text-[11px] px-2 py-0.5 rounded-md font-medium bg-gray-50 text-gray-500">
+                                    {item.skill_name}
+                                  </span>
+                                )}
                               </div>
                               <div className="flex items-center gap-2">
                                 <Button

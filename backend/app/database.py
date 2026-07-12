@@ -1,4 +1,5 @@
 """数据库连接管理 - 开发模式 SQLite，生产模式 PostgreSQL"""
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 
@@ -39,6 +40,13 @@ async def init_db():
     import app.models.sector  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # 迁移：prediction_records 增加 skill_name 列（幂等）
+        result = await conn.execute(text("PRAGMA table_info(prediction_records)"))
+        existing_columns = {row[1] for row in result.fetchall()}
+        if "skill_name" not in existing_columns:
+            await conn.execute(text(
+                "ALTER TABLE prediction_records ADD COLUMN skill_name VARCHAR(50)"
+            ))
 
 
 async def get_db():
