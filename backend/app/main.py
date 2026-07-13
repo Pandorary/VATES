@@ -1,4 +1,5 @@
 """Vates - 交易状态感知与风控辅助系统 API 入口"""
+import socket
 import sys
 from pathlib import Path
 
@@ -51,7 +52,7 @@ app.add_middleware(
 
 @app.get("/api/health", tags=["system"])
 async def health_check():
-    return {"status": "ok", "app": settings.APP_NAME, "version": settings.APP_VERSION}
+    return {"status": "ok", "app": settings.APP_NAME, "version": settings.APP_VERSION, "hostname": socket.gethostname()}
 
 
 # 注册路由
