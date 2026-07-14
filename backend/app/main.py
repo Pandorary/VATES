@@ -4,16 +4,52 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
+import asyncio
 import logging
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from config import settings
 from app.database import init_db, engine
 
 logger = logging.getLogger(__name__)
+
+# 服务启动时间（monotonic 时钟，不受系统时钟调整影响）
+_START_TIME = time.monotonic()
+
+
+def _format_uptime(seconds: float) -> str:
+    """格式化 uptime 为人类可读字符串，如 '1h 2m 3s'"""
+    if seconds < 0:
+        seconds = 0
+    total = int(seconds)
+    days, rem = divmod(total, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, secs = divmod(rem, 60)
+    parts = []
+    if days:
+        parts.append(f"{days}d")
+    if hours or days:
+        parts.append(f"{hours}h")
+    if minutes or hours or days:
+        parts.append(f"{minutes}m")
+    parts.append(f"{secs}s")
+    return " ".join(parts)
+
+
+async def check_db_connection() -> tuple[str, str | None]:
+    """检查数据库连接状态，返回 (status, error_message)"""
+    try:
+        async with asyncio.timeout(3):
+            async with engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+        return ("connected", None)
+    except Exception as e:
+        return ("disconnected", str(e))
 
 
 @asynccontextmanager
@@ -51,7 +87,19 @@ app.add_middleware(
 
 @app.get("/api/health", tags=["system"])
 async def health_check():
-    return {"status": "ok", "app": settings.APP_NAME, "version": settings.APP_VERSION}
+    uptime_seconds = time.monotonic() - _START_TIME
+    db_status, db_error = await check_db_connection()
+    result = {
+        "status": "ok",
+        "app": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "uptime_seconds": round(uptime_seconds, 2),
+        "uptime": _format_uptime(uptime_seconds),
+        "db_status": db_status,
+    }
+    if db_error:
+        result["db_error"] = db_error
+    return result
 
 
 # 注册路由
